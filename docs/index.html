@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound Recognition Prototype — teaching a computer to hear</title>
+<meta name="description" content="A Python math-fair project that turns sound into numbers with FFT, MFCC features and a KNN classifier to recognize 13 everyday sounds, plus an offline voice assistant.">
+<meta name="theme-color" content="#06080f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sound Recognition Prototype — teaching a computer to hear">
+<meta property="og:description" content="FFT, MFCC features and a KNN classifier recognize 13 everyday sounds in Python — plus an offline voice assistant built on Vosk.">
+<meta property="og:url" content="https://sakifuddin.github.io/sound-recognition-prototype/">
+<meta property="og:image" content="https://sakifuddin.github.io/sound-recognition-prototype/assets/dashboard.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1020'/%3E%3Crect x='13' y='26' width='6' height='12' rx='3' fill='%2322d3ee'/%3E%3Crect x='23' y='17' width='6' height='30' rx='3' fill='%23818cf8'/%3E%3Crect x='33' y='10' width='6' height='44' rx='3' fill='%2367e8f9'/%3E%3Crect x='43' y='22' width='6' height='20' rx='3' fill='%23c084fc'/%3E%3C/svg%3E">
+<script>
+/* Enables scroll-reveal styles. If app.js has not started within 2.5 s, show everything anyway. */
+document.documentElement.classList.add('js');
+setTimeout(function () { if (!window.__srReady) document.documentElement.classList.remove('js'); }, 2500);
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="Sound Recognition Prototype — back to top">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 16 16" fill="none"><rect x="1" y="6" width="2" height="4" rx="1" fill="#22d3ee"/><rect x="4.5" y="3" width="2" height="10" rx="1" fill="#818cf8"/><rect x="8" y="1" width="2" height="14" rx="1" fill="#67e8f9"/><rect x="11.5" y="4.5" width="2" height="7" rx="1" fill="#c084fc"/></svg>
+      </span>
+      <span>Sound Recognition <span class="brand-pill">prototype</span></span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#how">How it works</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#results">Results</a>
+      <a href="#run">Run it</a>
+    </nav>
+    <a class="btn btn-ghost btn-sm nav-g" href="https://github.com/Sakifuddin/sound-recognition-prototype" target="_blank" rel="noopener">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      GitHub
+    </a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <canvas id="wave" aria-hidden="true"></canvas>
+    <div class="wrap hero-inner">
+      <p class="eyebrow reveal"><span class="dot" aria-hidden="true"></span> Math fair project · Open source · MIT license</p>
+      <h1 class="reveal" style="--d:.06s">Teaching a computer to <span class="grad">hear</span>.</h1>
+      <p class="lede reveal" style="--d:.12s">A small Python project that turns sound into numbers — Fourier transforms, MFCC features and a K-nearest-neighbours classifier — and uses them to recognize 13 everyday sounds and spoken words, fully offline.</p>
+      <div class="cta reveal" style="--d:.18s">
+        <a class="btn btn-primary" href="#how">Explore how it works
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/Sakifuddin/sound-recognition-prototype" target="_blank" rel="noopener">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          View source
+        </a>
+      </div>
+
+      <div class="shot reveal" style="--d:.24s">
+        <div class="shot-inner">
+          <div class="shot-bar">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="shot-title">plots/dashboard.png</span>
+            <span class="shot-tag">real output of the project</span>
+          </div>
+          <button class="shot-img zoom" type="button" data-full="assets/dashboard.png" data-caption="Live dashboard: waveform, frequency spectrum, spectrogram and the predicted label for one microphone clip — plots/dashboard.png" aria-label="Open the dashboard screenshot larger">
+            <img src="assets/dashboard.png" alt="Four-panel dashboard: waveform, frequency spectrum, spectrogram and the prediction RIGHT from the speech engine." width="2000" height="400">
+          </button>
+        </div>
+      </div>
+
+      <dl class="stats reveal" style="--d:.3s">
+        <div><dt>13</dt><dd>sound labels</dd></div>
+        <div><dt>424</dt><dd>training clips</dd></div>
+        <div><dt>20</dt><dd>MFCC features</dd></div>
+        <div><dt>75.3<span>%</span></dt><dd>held-out accuracy</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ============ OVERVIEW ============ -->
+  <section class="section" id="about">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="kicker">Overview</p>
+        <h2>Small project, real signal processing.</h2>
+        <p>Built for a math fair to show the mathematics behind machine hearing — every step from a microphone sample to a predicted label is visible in the code and in the plots.</p>
+      </div>
+      <div class="cards">
+        <article class="card reveal" style="--d:.0s">
+          <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"/></svg></div>
+          <h3>Listen</h3>
+          <p>Records 1.5-second mono clips at 44.1 kHz from the default microphone. The project collected 424 examples across 13 everyday sounds.</p>
+        </article>
+        <article class="card reveal" style="--d:.07s">
+          <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h2.2l2.3-8 3.6 16 3.3-12 2.4 8 1.6-4H22"/></svg></div>
+          <h3>Transform</h3>
+          <p>Turns each clip into a waveform, a frequency spectrum (FFT / Welch) and a spectrogram (STFT), so you can see what is inside a sound.</p>
+        </article>
+        <article class="card reveal" style="--d:.14s">
+          <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M4 10h3M4 14h3M17 10h3M17 14h3M10 4v3M14 4v3M10 17v3M14 17v3"/></svg></div>
+          <h3>Classify</h3>
+          <p>Summarizes each clip as 20 averaged MFCCs, standardizes them and lets a 3-nearest-neighbours model vote on the label.</p>
+        </article>
+        <article class="card reveal" style="--d:.21s">
+          <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/></svg></div>
+          <h3>Talk back</h3>
+          <p>A separate CAPSTONE assistant uses Vosk for offline speech recognition and pyttsx3 for voice, answering typed or spoken questions.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOW IT WORKS ============ -->
+  <section class="section tint" id="how">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="kicker">How it works</p>
+        <h2>From air pressure to one label.</h2>
+        <p>Five steps connect a sound in the room to a prediction on screen. No neural network — just classical signal processing and a simple classifier.</p>
+      </div>
+      <ol class="steps" style="list-style:none;margin:0;padding:0">
+        <li class="step reveal" style="--d:.0s">
+          <div class="step-top"><span class="step-num">01</span><h3>Sample</h3></div>
+          <p>A microphone measures air pressure 44,100 times a second. Each clip is trimmed to its loudest part so silence does not drown the features.</p>
+        </li>
+        <li class="step reveal" style="--d:.07s">
+          <div class="step-top"><span class="step-num">02</span><h3>See frequencies</h3></div>
+          <p>The Fast Fourier Transform splits the wave into the pitches it contains. Run repeatedly over time, it becomes a spectrogram.</p>
+        </li>
+        <li class="step reveal" style="--d:.14s">
+          <div class="step-top"><span class="step-num">03</span><h3>Describe the sound</h3></div>
+          <p>20 MFCCs compress the spectral shape of the clip into 20 numbers — the features the classifier actually sees.</p>
+        </li>
+        <li class="step reveal" style="--d:.21s">
+          <div class="step-top"><span class="step-num">04</span><h3>Compare with memory</h3></div>
+          <p>Features are standardized, then a KNN classifier (k = 3) finds the closest learned examples. The majority label wins.</p>
+        </li>
+        <li class="step reveal" style="--d:.28s">
+          <div class="step-top"><span class="step-num">05</span><h3>Try speech first</h3></div>
+          <p>In the live demos Vosk checks for nine spoken words first; the KNN model is the fallback for claps, whistles, hums and the rest.</p>
+        </li>
+      </ol>
+      <div class="formula reveal">
+        <span class="formula-tag">Pipeline</span>
+        <code>clip &rarr; waveform &rarr; FFT / STFT &rarr; 20 &times; MFCC &rarr; standardize &rarr; 3-NN vote &rarr; label</code>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GALLERY ============ -->
+  <section class="section" id="gallery">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="kicker">Gallery</p>
+        <h2>See what the computer sees.</h2>
+        <p>Waveforms, frequency spectra and spectrograms generated from the original recordings. Click any figure to view it larger.</p>
+      </div>
+
+      <figure class="frame reveal">
+        <button class="zoom" type="button" data-full="assets/dashboard.png" data-caption="Live dashboard — waveform, frequency spectrum, spectrogram and prediction for one clip (plots/dashboard.png)." aria-label="Open the live dashboard figure larger">
+          <img src="assets/dashboard.png" alt="Live dashboard with waveform, frequency spectrum, spectrogram and a prediction panel showing RIGHT." width="2000" height="400" loading="lazy">
+        </button>
+        <figcaption><b>Live dashboard</b> — one clip, four views, one prediction <span class="chip">plots/dashboard.png</span></figcaption>
+      </figure>
+
+      <div class="gallery-grid grid-3">
+        <figure class="frame reveal">
+          <button class="zoom" type="button" data-full="assets/hello-waveform.png" data-caption="Waveform of the word &quot;hello&quot;: amplitude against time." aria-label="Open the hello waveform figure larger">
+            <img src="assets/hello-waveform.png" alt="Waveform plot of the spoken word hello, amplitude over 1.5 seconds." width="1000" height="400" loading="lazy">
+          </button>
+          <figcaption><b>Waveform</b> — amplitude over time <span class="chip">hello</span></figcaption>
+        </figure>
+        <figure class="frame reveal" style="--d:.07s">
+          <button class="zoom" type="button" data-full="assets/hello-spectrum.png" data-caption="Frequency spectrum of &quot;hello&quot; computed with Welch's method: power in dB against frequency." aria-label="Open the hello frequency spectrum figure larger">
+            <img src="assets/hello-spectrum.png" alt="Frequency spectrum plot of hello showing power in decibels from 0 to 8000 Hz." width="1000" height="400" loading="lazy">
+          </button>
+          <figcaption><b>Spectrum</b> — power vs frequency <span class="chip">hello</span></figcaption>
+        </figure>
+        <figure class="frame reveal" style="--d:.14s">
+          <button class="zoom" type="button" data-full="assets/hello-spectrogram.png" data-caption="Spectrogram of &quot;hello&quot;: frequency against time, colour shows energy on a decibel scale." aria-label="Open the hello spectrogram figure larger">
+            <img src="assets/hello-spectrogram.png" alt="Spectrogram of hello with time on the x-axis, frequency on the y-axis and bright bands showing where energy is concentrated." width="1000" height="500" loading="lazy">
+          </button>
+          <figcaption><b>Spectrogram</b> — frequency over time <span class="chip">hello</span></figcaption>
+        </figure>
+      </div>
+
+      <div class="gallery-grid grid-4">
+        <figure class="frame reveal">
+          <button class="zoom" type="button" data-full="assets/spectrogram-clap.png" data-caption="Spectrogram of a clap: a short, sharp burst across many frequencies." aria-label="Open the clap spectrogram larger">
+            <img src="assets/spectrogram-clap.png" alt="Spectrogram of a clap, showing a short broadband burst." width="1000" height="500" loading="lazy">
+          </button>
+          <figcaption><b>clap</b><span class="chip">spectrogram</span></figcaption>
+        </figure>
+        <figure class="frame reveal" style="--d:.06s">
+          <button class="zoom" type="button" data-full="assets/spectrogram-whistle.png" data-caption="Spectrogram of a whistle: energy concentrated in a narrow band of high frequencies." aria-label="Open the whistle spectrogram larger">
+            <img src="assets/spectrogram-whistle.png" alt="Spectrogram of a whistle, showing energy concentrated in a narrow high-frequency band." width="1000" height="500" loading="lazy">
+          </button>
+          <figcaption><b>whistle</b><span class="chip">spectrogram</span></figcaption>
+        </figure>
+        <figure class="frame reveal" style="--d:.12s">
+          <button class="zoom" type="button" data-full="assets/spectrogram-yes.png" data-caption="Spectrogram of the spoken word yes." aria-label="Open the yes spectrogram larger">
+            <img src="assets/spectrogram-yes.png" alt="Spectrogram of the spoken word yes." width="1000" height="500" loading="lazy">
+          </button>
+          <figcaption><b>yes</b><span class="chip">spectrogram</span></figcaption>
+        </figure>
+        <figure class="frame reveal" style="--d:.18s">
+          <button class="zoom" type="button" data-full="assets/spectrogram-hum.png" data-caption="Spectrogram of a hum: steady low-frequency bands with harmonic lines." aria-label="Open the hum spectrogram larger">
+            <img src="assets/spectrogram-hum.png" alt="Spectrogram of a hum, showing steady low-frequency harmonic bands." width="1000" height="500" loading="lazy">
+          </button>
+          <figcaption><b>hum</b><span class="chip">spectrogram</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section class="section tint" id="results">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="kicker">Results</p>
+        <h2>75.3% on a held-out split — and what that doesn&rsquo;t mean.</h2>
+        <p>Running <code style="font-family:var(--mono);font-size:.9em;color:#c7d2fe">scripts/train_sound_classifier.py</code> on the included feature table gives the numbers below. They are reported honestly, including the weak spots.</p>
+      </div>
+
+      <div class="results-grid">
+        <div class="panel score reveal">
+          <p class="kicker" style="margin-bottom:0">Accuracy</p>
+          <div class="score-big">75.3%</div>
+          <p class="score-label">on 85 held-out clips</p>
+          <p class="score-sub">A random, stratified 20% test split of the 424-clip feature table (<span style="font-family:var(--mono);font-size:.82em">random_state=42</span>).</p>
+          <div class="score-rows">
+            <div class="score-row"><span>Training clips</span><b>339</b></div>
+            <div class="score-row"><span>Test clips</span><b>85</b></div>
+            <div class="score-row"><span>Sound labels</span><b>13</b></div>
+            <div class="score-row"><span>MFCC features per clip</span><b>20</b></div>
+            <div class="score-row"><span>Macro F1 score</span><b>0.70</b></div>
+            <div class="score-row"><span>Classifier</span><b>KNN, k = 3</b></div>
+          </div>
+        </div>
+
+        <div class="panel reveal" style="--d:.08s">
+          <div class="bars-head">
+            <h3>F1 score by label</h3>
+            <span>held-out split · n = test clips</span>
+          </div>
+          <div class="bar-row" style="--d:.00s"><span class="bar-name">hum</span><span class="bar-track"><span class="bar-fill" style="--v:1.00"></span></span><span class="bar-val">1.00</span><span class="bar-n">n=2</span></div>
+          <div class="bar-row" style="--d:.04s"><span class="bar-name">stop</span><span class="bar-track"><span class="bar-fill" style="--v:0.95"></span></span><span class="bar-val">0.95</span><span class="bar-n">n=11</span></div>
+          <div class="bar-row" style="--d:.08s"><span class="bar-name">hello</span><span class="bar-track"><span class="bar-fill" style="--v:0.94"></span></span><span class="bar-val">0.94</span><span class="bar-n">n=9</span></div>
+          <div class="bar-row" style="--d:.12s"><span class="bar-name">right</span><span class="bar-track"><span class="bar-fill" style="--v:0.86"></span></span><span class="bar-val">0.86</span><span class="bar-n">n=7</span></div>
+          <div class="bar-row" style="--d:.16s"><span class="bar-name">go</span><span class="bar-track"><span class="bar-fill" style="--v:0.82"></span></span><span class="bar-val">0.82</span><span class="bar-n">n=8</span></div>
+          <div class="bar-row" style="--d:.20s"><span class="bar-name">down</span><span class="bar-track"><span class="bar-fill" style="--v:0.77"></span></span><span class="bar-val">0.77</span><span class="bar-n">n=10</span></div>
+          <div class="bar-row" style="--d:.24s"><span class="bar-name">left</span><span class="bar-track"><span class="bar-fill" style="--v:0.77"></span></span><span class="bar-val">0.77</span><span class="bar-n">n=6</span></div>
+          <div class="bar-row" style="--d:.28s"><span class="bar-name">snap</span><span class="bar-track"><span class="bar-fill" style="--v:0.67"></span></span><span class="bar-val">0.67</span><span class="bar-n">n=2</span></div>
+          <div class="bar-row" style="--d:.32s"><span class="bar-name">up</span><span class="bar-track"><span class="bar-fill" style="--v:0.67"></span></span><span class="bar-val">0.67</span><span class="bar-n">n=6</span></div>
+          <div class="bar-row" style="--d:.36s"><span class="bar-name">yes</span><span class="bar-track"><span class="bar-fill" style="--v:0.67"></span></span><span class="bar-val">0.67</span><span class="bar-n">n=6</span></div>
+          <div class="bar-row low" style="--d:.40s"><span class="bar-name">clap</span><span class="bar-track"><span class="bar-fill" style="--v:0.53"></span></span><span class="bar-val">0.53</span><span class="bar-n">n=4</span></div>
+          <div class="bar-row low" style="--d:.44s"><span class="bar-name">no</span><span class="bar-track"><span class="bar-fill" style="--v:0.50"></span></span><span class="bar-val">0.50</span><span class="bar-n">n=12</span></div>
+          <div class="bar-row low" style="--d:.48s"><span class="bar-name">whistle</span><span class="bar-track"><span class="bar-fill" style="--v:0.00"></span></span><span class="bar-val">0.00</span><span class="bar-n">n=2</span></div>
+          <p class="bars-foot">F1 balances precision and recall for each label. Amber bars are below 0.60. Some labels have only two test clips, so one mistake moves their score a lot.</p>
+        </div>
+      </div>
+
+      <div class="callout reveal" role="note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.5v.01"/></svg>
+        <div><b>Read this honestly.</b> The split is random and the dataset is tiny and uneven. This number measures how well the model fits these recordings — not how it would perform for new speakers, microphones or rooms. The &ldquo;top class probability&rdquo; shown by the live dashboard is the KNN vote share, <b>not calibrated confidence</b>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RUN IT ============ -->
+  <section class="section" id="run">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="kicker">Run it yourself</p>
+        <h2>Clone it, install it, make a sound.</h2>
+        <p>Everything here is MIT-licensed and runs locally on Python 3.12. The trained KNN model and feature table are in the repository, so you can try it without recording anything first.</p>
+      </div>
+
+      <div class="run-grid">
+        <div class="terminal reveal">
+          <div class="term-bar">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="term-title">terminal — quick start</span>
+            <button class="term-copy" id="copy-cmd" type="button" aria-label="Copy the quick-start commands">Copy</button>
+          </div>
+<pre id="term-code"><span class="tok-c"># 1 · Clone and install</span>
+<span class="tok-p">$</span> <span class="tok-cmd">git clone https://github.com/Sakifuddin/sound-recognition-prototype.git</span>
+<span class="tok-p">$</span> <span class="tok-cmd">cd sound-recognition-prototype</span>
+<span class="tok-p">$</span> <span class="tok-cmd">python3.12 -m venv .venv &amp;&amp; source .venv/bin/activate</span>
+<span class="tok-p">$</span> <span class="tok-cmd">python -m pip install -r requirements.txt</span>
+
+<span class="tok-c"># 2 · Check the installation</span>
+<span class="tok-p">$</span> <span class="tok-cmd">python scripts/check_python_dependencies.py</span>
+
+<span class="tok-c"># 3 · Run the live sound dashboard</span>
+<span class="tok-p">$</span> <span class="tok-cmd">python scripts/run_live_sound_dashboard.py</span>
+
+<span class="tok-c"># 4 · Optional: retrain on the included features</span>
+<span class="tok-p">$</span> <span class="tok-cmd">python scripts/train_sound_classifier.py</span>
+
+<span class="tok-c"># 5 · Optional: the offline voice assistant</span>
+<span class="tok-p">$</span> <span class="tok-cmd">python CAPSTONE/run_text_and_voice_assistant.py</span></pre>
+        </div>
+
+        <div class="panel need reveal" style="--d:.08s">
+          <h3>What you&rsquo;ll need</h3>
+          <ul class="checks">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg><span>Python 3.12 or a compatible version</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg><span>A working microphone (speakers or a system text-to-speech engine for the assistant)</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg><span>Windows, Linux or macOS — some systems also need PortAudio for <code style="font-family:var(--mono);font-size:.85em">sounddevice</code></span></li>
+          </ul>
+          <p><b style="color:var(--text);font-weight:600">About the audio:</b> the 424 original voice recordings are not published, to protect the speakers&rsquo; privacy. Their averaged MFCC features, the trained model and the plots are included, so retraining works immediately — or record your own clips with <code style="font-family:var(--mono);font-size:.85em;color:#c7d2fe">scripts/record_new_audio_samples.py</code>.</p>
+          <div class="chips" aria-label="Built with">
+            <span>Python 3.12</span><span>librosa</span><span>NumPy</span><span>SciPy</span><span>scikit-learn</span><span>Matplotlib</span><span>SoundDevice</span><span>Vosk</span><span>Pygame</span><span>pyttsx3</span>
+          </div>
+          <div class="need-links">
+            <a href="https://github.com/Sakifuddin/sound-recognition-prototype#readme" target="_blank" rel="noopener">Full setup and script guide in the README
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+            <a href="https://github.com/Sakifuddin/sound-recognition-prototype/tree/main/CAPSTONE" target="_blank" rel="noopener">Assistant scripts in CAPSTONE/
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div>
+        <a class="brand" href="#top" aria-label="Sound Recognition Prototype — back to top">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none"><rect x="1" y="6" width="2" height="4" rx="1" fill="#22d3ee"/><rect x="4.5" y="3" width="2" height="10" rx="1" fill="#818cf8"/><rect x="8" y="1" width="2" height="14" rx="1" fill="#67e8f9"/><rect x="11.5" y="4.5" width="2" height="7" rx="1" fill="#c084fc"/></svg>
+          </span>
+          <span>Sound Recognition <span class="brand-pill">prototype</span></span>
+        </a>
+        <p>An open-source math-fair project by Sakif Uddin Ahmed, showing how mathematics lets a computer recognize sound. Code released under the MIT License.</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="https://github.com/Sakifuddin/sound-recognition-prototype" target="_blank" rel="noopener">Repository</a>
+        <a href="https://github.com/Sakifuddin/sound-recognition-prototype#readme" target="_blank" rel="noopener">README</a>
+        <a href="https://github.com/Sakifuddin/sound-recognition-prototype/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+        <a href="https://github.com/Sakifuddin" target="_blank" rel="noopener">@Sakifuddin</a>
+      </nav>
+    </div>
+    <div class="footer-fine">
+      <p>Bundled speech model: vosk-model-small-en-us-0.15 &copy; Alpha Cephei Inc., Apache License 2.0. Built with Python, librosa, NumPy, SciPy, scikit-learn, Matplotlib, SoundDevice, Vosk, Pygame and pyttsx3. This page is static and does not run the recognition code in your browser.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="lightbox" id="lightbox" aria-label="Image viewer">
+  <form method="dialog"><button class="lightbox-close" aria-label="Close image viewer">&times;</button></form>
+  <img id="lightbox-img" src="" alt="">
+  <p id="lightbox-cap"></p>
+</dialog>
+
+<script src="app.js" defer></script>
+</body>
+</html>

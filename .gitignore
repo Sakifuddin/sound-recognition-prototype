@@ -1,0 +1,13 @@
+# Local Python environments
+.venv/
+**/.venv/
+
+# Python-generated cache files
+__pycache__/
+**/__pycache__/
+*.py[cod]
+
+# Common editor and operating-system files
+.DS_Store
+Thumbs.db
+.vscode/
