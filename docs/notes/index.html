@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What 75.3% accuracy actually means — Sound Recognition Prototype notes</title>
+<meta name="description" content="Research notes on a small Python sound-recognition project: 424 clips, 13 labels, 20 MFCC features, a 3-NN classifier, and why 75.3% held-out accuracy is a narrow result.">
+<meta name="author" content="Sakif Uddin Ahmed">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06080f">
+<link rel="canonical" href="https://sakifuddin.github.io/sound-recognition-prototype/notes/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Sakif Uddin Ahmed">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="What 75.3% accuracy actually means — Sound Recognition Prototype notes">
+<meta property="og:description" content="How a 424-clip, 13-label Python sound-recognition project was evaluated — and what its 75.3% held-out accuracy does and does not show.">
+<meta property="og:url" content="https://sakifuddin.github.io/sound-recognition-prototype/notes/">
+<meta property="og:image" content="https://sakifuddin.github.io/sound-recognition-prototype/assets/dashboard.png">
+<meta property="og:image:width" content="2000">
+<meta property="og:image:height" content="400">
+<meta property="og:image:alt" content="Sound Recognition Prototype dashboard showing a waveform, frequency spectrum, spectrogram and predicted label">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What 75.3% accuracy actually means — Sound Recognition Prototype notes">
+<meta name="twitter:description" content="How a 424-clip, 13-label Python sound-recognition project was evaluated — and what its 75.3% held-out accuracy does and does not show.">
+<meta name="twitter:image" content="https://sakifuddin.github.io/sound-recognition-prototype/assets/dashboard.png">
+<meta name="twitter:image:alt" content="Sound Recognition Prototype dashboard showing a waveform, frequency spectrum, spectrogram and predicted label">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://sakifuddin.github.io/#website",
+      "url": "https://sakifuddin.github.io/",
+      "name": "Sakif Uddin Ahmed",
+      "publisher": { "@id": "https://sakifuddin.github.io/#person" }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://sakifuddin.github.io/sound-recognition-prototype/notes/#webpage",
+      "url": "https://sakifuddin.github.io/sound-recognition-prototype/notes/",
+      "name": "What 75.3% accuracy actually means — Sound Recognition Prototype notes",
+      "description": "Research notes on a small Python sound-recognition project: 424 clips, 13 labels, 20 MFCC features, a 3-NN classifier, and why 75.3% held-out accuracy is a narrow result.",
+      "isPartOf": { "@id": "https://sakifuddin.github.io/#website" },
+      "breadcrumb": { "@id": "https://sakifuddin.github.io/sound-recognition-prototype/notes/#breadcrumb" },
+      "mainEntity": { "@id": "https://sakifuddin.github.io/sound-recognition-prototype/notes/#article" },
+      "inLanguage": "en"
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://sakifuddin.github.io/sound-recognition-prototype/notes/#article",
+      "headline": "What 75.3% accuracy actually means",
+      "description": "How a 424-clip, 13-label Python sound-recognition project was evaluated — and what its 75.3% held-out accuracy does and does not show.",
+      "url": "https://sakifuddin.github.io/sound-recognition-prototype/notes/",
+      "datePublished": "2026-12-26",
+      "dateModified": "2026-12-26",
+      "inLanguage": "en",
+      "author": { "@id": "https://sakifuddin.github.io/#person" },
+      "publisher": { "@id": "https://sakifuddin.github.io/#person" },
+      "mainEntityOfPage": { "@id": "https://sakifuddin.github.io/sound-recognition-prototype/notes/#webpage" },
+      "isPartOf": { "@id": "https://sakifuddin.github.io/sound-recognition-prototype/#webpage" },
+      "about": { "@id": "https://sakifuddin.github.io/sound-recognition-prototype/#project" },
+      "image": "https://sakifuddin.github.io/sound-recognition-prototype/assets/dashboard.png"
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://sakifuddin.github.io/sound-recognition-prototype/#project",
+      "name": "Sound Recognition Prototype",
+      "url": "https://sakifuddin.github.io/sound-recognition-prototype/",
+      "codeRepository": "https://github.com/Sakifuddin/sound-recognition-prototype",
+      "programmingLanguage": "Python",
+      "license": "https://github.com/Sakifuddin/sound-recognition-prototype/blob/main/LICENSE",
+      "author": { "@id": "https://sakifuddin.github.io/#person" }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://sakifuddin.github.io/#person",
+      "name": "Sakif Uddin Ahmed",
+      "url": "https://sakifuddin.github.io/",
+      "jobTitle": "Student Researcher & Developer",
+      "sameAs": [
+        "https://github.com/Sakifuddin",
+        "https://www.youtube.com/@SakifUddinAhmed-Official",
+        "https://www.linkedin.com/in/sakif-uddin-ahmed-b3b497418/",
+        "https://www.facebook.com/sakif.ahmed.1650"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://sakifuddin.github.io/sound-recognition-prototype/notes/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Sakif Uddin Ahmed",
+          "item": "https://sakifuddin.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Sound Recognition Prototype",
+          "item": "https://sakifuddin.github.io/sound-recognition-prototype/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Research notes",
+          "item": "https://sakifuddin.github.io/sound-recognition-prototype/notes/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1020'/%3E%3Crect x='13' y='26' width='6' height='12' rx='3' fill='%2322d3ee'/%3E%3Crect x='23' y='17' width='6' height='30' rx='3' fill='%23818cf8'/%3E%3Crect x='33' y='10' width='6' height='44' rx='3' fill='%2367e8f9'/%3E%3Crect x='43' y='22' width='6' height='20' rx='3' fill='%23c084fc'/%3E%3C/svg%3E">
+<script>
+/* Enables scroll-reveal styles. If app.js has not started within 2.5 s, show everything anyway. */
+document.documentElement.classList.add('js');
+setTimeout(function () { if (!window.__srReady) document.documentElement.classList.remove('js'); }, 2500);
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="../" aria-label="Sound Recognition Prototype — project page">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 16 16" fill="none"><rect x="1" y="6" width="2" height="4" rx="1" fill="#22d3ee"/><rect x="4.5" y="3" width="2" height="10" rx="1" fill="#818cf8"/><rect x="8" y="1" width="2" height="14" rx="1" fill="#67e8f9"/><rect x="11.5" y="4.5" width="2" height="7" rx="1" fill="#c084fc"/></svg>
+      </span>
+      <span>Sound Recognition <span class="brand-pill">notes</span></span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="../#about">Overview</a>
+      <a href="../#how">How it works</a>
+      <a href="../#results">Results</a>
+      <a href="./" aria-current="page">Notes</a>
+    </nav>
+    <a class="btn btn-ghost btn-sm nav-g" href="https://github.com/Sakifuddin/sound-recognition-prototype" target="_blank" rel="noopener">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      GitHub
+    </a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="notes-hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="https://sakifuddin.github.io/">Sakif Uddin Ahmed</a>
+        <span aria-hidden="true">/</span>
+        <a href="../">Sound Recognition Prototype</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Research notes</span>
+      </nav>
+      <p class="eyebrow reveal"><span class="dot" aria-hidden="true"></span> Research notes · 26 December 2026</p>
+      <h1 class="reveal" style="--d:.06s">What 75.3% accuracy <span class="grad">actually means</span>.</h1>
+      <p class="lede reveal" style="--d:.12s">A small sound-recognition project scored 75.3% on a held-out split. These notes explain how that number was produced, what it does and does not show, and what I would test next.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:28px">
+    <div class="wrap">
+      <article class="article panel reveal">
+        <div class="note-meta">
+          <span>By Sakif Uddin Ahmed</span>
+          <span>26 December 2026</span>
+          <span>4 min read</span>
+        </div>
+
+        <section>
+          <h2>The question</h2>
+          <p>Can a small, offline Python program tell 13 everyday sounds and spoken words apart using classical signal processing and a simple classifier — no neural network and no cloud API?</p>
+          <p><a href="../">Sound Recognition Prototype</a> was built as a math-fair project to make every step visible: microphone samples &rarr; waveform &rarr; FFT / STFT &rarr; 20 averaged MFCCs &rarr; standardised features &rarr; a 3-nearest-neighbours vote &rarr; a label.</p>
+          <p>The live demos try Vosk speech recognition for the expected spoken words first and use the KNN classifier as a fallback for non-speech sounds and other clips. The evaluation below is about the KNN classifier on its saved feature table.</p>
+        </section>
+
+        <section>
+          <h2>What was measured</h2>
+          <p>The project collected <strong>424 clips across 13 labels</strong>: clap, snap, whistle, hum, yes, no, hello, stop, go, up, down, left and right. Clips are 1.5-second, 44.1 kHz mono recordings, trimmed to their loudest part and summarised with 20 averaged MFCCs.</p>
+          <p>Running <code>scripts/train_sound_classifier.py</code> creates a stratified random 20% test split (<code>random_state=42</code>): <strong>339 clips for training and 85 for testing</strong>. A 3-NN classifier on standardised features scores <strong>75.3% accuracy</strong> on those 85 clips, with a <strong>macro F1 score of 0.70</strong>.</p>
+          <div class="callout" role="note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.5v.01"/></svg>
+            <div><b>Short version.</b> 75.3% describes this dataset and this split. It is not a claim about how the model would perform for a new speaker, microphone or room.</div>
+          </div>
+        </section>
+
+        <section>
+          <h2>Where the score comes from</h2>
+          <p>The table lists every label&rsquo;s held-out F1 score and the number of test clips for that label.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col">Label</th><th scope="col">Test clips</th><th scope="col">F1</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>hum</td><td>2</td><td>1.00</td></tr>
+                <tr><td>stop</td><td>11</td><td>0.95</td></tr>
+                <tr><td>hello</td><td>9</td><td>0.94</td></tr>
+                <tr><td>right</td><td>7</td><td>0.86</td></tr>
+                <tr><td>go</td><td>8</td><td>0.82</td></tr>
+                <tr><td>down</td><td>10</td><td>0.77</td></tr>
+                <tr><td>left</td><td>6</td><td>0.77</td></tr>
+                <tr><td>snap</td><td>2</td><td>0.67</td></tr>
+                <tr><td>up</td><td>6</td><td>0.67</td></tr>
+                <tr><td>yes</td><td>6</td><td>0.67</td></tr>
+                <tr><td>clap</td><td>4</td><td>0.53</td></tr>
+                <tr><td>no</td><td>12</td><td>0.50</td></tr>
+                <tr><td>whistle</td><td>2</td><td>0.00</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The strongest labels are mostly spoken words, while the weakest include <code>no</code> — one of the better-represented classes — and <code>whistle</code> and <code>clap</code>. Per-label scores are noisy when a class has only a few test clips: with two test clips, one mistake moves F1 by 0.50 or more. A perfect F1 on <code>hum</code> with two test clips is a reason to collect more examples, not evidence that hums are solved.</p>
+        </section>
+
+        <section>
+          <h2>What the number does not mean</h2>
+          <ul>
+            <li><strong>It is not cross-speaker or cross-microphone accuracy.</strong> The split is random, so clips from the same recording setup can appear in both training and test sets.</li>
+            <li><strong>It is not evidence of generalisation beyond these 424 clips.</strong> The dataset is small and uneven across labels, and some labels have only a handful of examples.</li>
+            <li><strong>The dashboard&rsquo;s &ldquo;top class probability&rdquo; is a vote share.</strong> It is the share of the 3 nearest neighbours voting for the winning label, not a calibrated probability.</li>
+            <li><strong>It is not a benchmark against other methods.</strong> No neural network or external baseline was trained for this comparison.</li>
+            <li><strong>The original recordings are not public.</strong> To protect speakers&rsquo; privacy, only the averaged MFCC features, trained model and plots are included in the repository.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>What I would test next</h2>
+          <p>These are planned experiments, not results from the current project:</p>
+          <ul>
+            <li>Hold out all clips from one speaker at a time, and repeat with k-fold cross-validation instead of relying on a single random split.</li>
+            <li>Plot a confusion matrix to see which labels are being mixed up.</li>
+            <li>Collect more clips for the small classes, especially <code>whistle</code>, <code>clap</code>, <code>snap</code> and <code>hum</code>.</li>
+            <li>Add recordings from different microphones, rooms and background-noise conditions.</li>
+            <li>Compare MFCC + KNN with a simple log-mel baseline or a small neural model under the same evaluation split.</li>
+            <li>Make the dashboard wording clearer about the difference between a neighbour vote share and a probability.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Reproduce it</h2>
+          <p>Everything is MIT-licensed and runs locally on Python 3.12. The trained KNN model and feature table are in the repository, so you can retrain without recording new audio first.</p>
+          <div class="terminal">
+            <div class="term-bar">
+              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="term-title">terminal — reproduce the split</span>
+            </div>
+<pre><span class="tok-c"># Clone and install</span>
+<span class="tok-p">$</span> <span class="tok-cmd">git clone https://github.com/Sakifuddin/sound-recognition-prototype.git</span>
+<span class="tok-p">$</span> <span class="tok-cmd">cd sound-recognition-prototype</span>
+<span class="tok-p">$</span> <span class="tok-cmd">python3.12 -m venv .venv &amp;&amp; source .venv/bin/activate</span>
+<span class="tok-p">$</span> <span class="tok-cmd">python -m pip install -r requirements.txt</span>
+
+<span class="tok-c"># Train and evaluate the classifier</span>
+<span class="tok-p">$</span> <span class="tok-cmd">python scripts/train_sound_classifier.py</span></pre>
+          </div>
+          <p>The full walkthrough, plots and live-dashboard instructions are on the <a href="../">project page</a>, and the setup details are in the <a href="https://github.com/Sakifuddin/sound-recognition-prototype#readme" target="_blank" rel="noopener">README</a>.</p>
+          <div class="cta">
+            <a class="btn btn-primary" href="../">Back to the project</a>
+            <a class="btn btn-ghost" href="https://github.com/Sakifuddin/sound-recognition-prototype" target="_blank" rel="noopener">View source on GitHub</a>
+          </div>
+        </section>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div>
+        <a class="brand" href="../" aria-label="Sound Recognition Prototype — project page">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none"><rect x="1" y="6" width="2" height="4" rx="1" fill="#22d3ee"/><rect x="4.5" y="3" width="2" height="10" rx="1" fill="#818cf8"/><rect x="8" y="1" width="2" height="14" rx="1" fill="#67e8f9"/><rect x="11.5" y="4.5" width="2" height="7" rx="1" fill="#c084fc"/></svg>
+          </span>
+          <span>Sound Recognition <span class="brand-pill">prototype</span></span>
+        </a>
+        <p>Research notes for an open-source math-fair project by Sakif Uddin Ahmed. Code released under the MIT License.</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="https://sakifuddin.github.io/">Author website</a>
+        <a href="../">Project page</a>
+        <a href="https://github.com/Sakifuddin/sound-recognition-prototype" target="_blank" rel="noopener">Repository</a>
+        <a href="https://github.com/Sakifuddin/sound-recognition-prototype/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+        <a href="https://github.com/Sakifuddin" target="_blank" rel="noopener">@Sakifuddin</a>
+      </nav>
+    </div>
+    <div class="footer-fine">
+      <p>These notes describe a small educational experiment. They are not a claim of state-of-the-art or general-purpose sound recognition.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../app.js" defer></script>
+</body>
+</html>
