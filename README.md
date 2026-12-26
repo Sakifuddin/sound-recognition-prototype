@@ -7,7 +7,7 @@ The project is educational and experimental. Its recording set is small and unev
 [![License: MIT](https://img.shields.io/badge/License-MIT-3b82f6.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB.svg?logo=python&logoColor=white)](requirements.txt)
 
-**Project page:** <https://sakifuddin.github.io/sound-recognition-prototype/> · **Source:** <https://github.com/Sakifuddin/sound-recognition-prototype>
+**Project page:** <https://sakifuddin.github.io/sound-recognition-prototype/> · **Research notes:** <https://sakifuddin.github.io/sound-recognition-prototype/notes/> · **Source:** <https://github.com/Sakifuddin/sound-recognition-prototype>
 
 ![Live sound-recognition dashboard](plots/dashboard.png)
 
